@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>SIGAA IFAL - v30 ERP</title>
+    <style>
+        :root { --ifal-blue: #004a8d; --ifal-green: #28a745; --border: #ccc; }
+        body { font-family: Arial, sans-serif; margin: 0; background: #f4f4f4; font-size: 11px; }
+        .hidden { display: none !important; }
+        header { background: #fff; border-bottom: 2px solid var(--ifal-blue); padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .container { padding: 20px; max-width: 1500px; margin: auto; }
+        .tab-bar { display: flex; background: #ddd; border-bottom: 2px solid var(--ifal-blue); margin-bottom: 15px; }
+        .tab-btn { padding: 12px 25px; cursor: pointer; border: none; background: none; font-weight: bold; color: #444; border-right: 1px solid #ccc; }
+        .tab-btn.active { background: var(--ifal-blue); color: white; }
+        
+        table { width: 100%; border-collapse: collapse; background: #fff; margin-bottom: 20px; }
+        th { background: #f0f0f0; color: #333; padding: 8px; border: 1px solid var(--border); font-weight: bold; text-transform: uppercase; }
+        td { border: 1px solid var(--border); padding: 5px; text-align: center; height: 28px; }
+        .turma-header { background: #444; color: white; text-align: left; padding: 10px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+        .badge-cons { background: #ffc107; color: #000; padding: 2px 6px; border-radius: 4px; font-size: 9px; margin-left: 10px; }
+        
+        input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; border: 1px solid #999; padding: 8px; background: #fff; border-radius: 0; text-align: center; width: 45px; }
+        input:disabled { background: #eeeeee !important; color: #777 !important; cursor: not-allowed; border: 1px solid #ddd; }
+        
+        input[type="text"], input[type="password"], select, input[type="month"], input[type="date"] { border: 1px solid #999; padding: 8px; background: #fff; border-radius: 3px; }
+        .btn-blue { background: var(--ifal-blue); color: white; border: none; padding: 10px 20px; cursor: pointer; font-weight: bold; }
+        .btn-green { background: var(--ifal-green); color: white; border: none; padding: 10px 20px; cursor: pointer; font-weight: bold; }
+        .btn-red { background: #d32f2f; color: white; border: none; padding: 5px 10px; cursor: pointer; }
+        .btn-orange { background: #f57c00; color: white; border: none; padding: 5px 10px; cursor: pointer; }
+        .btn-gray { background: #666; color: white; border: none; padding: 8px 15px; cursor: pointer; }
+        
+        .tem-falta { background: #ffcccc !important; color: red; font-weight: bold; cursor: pointer; }
+        .aula-cancelada { background: #d32f2f !important; color: white !important; font-weight: bold; cursor: pointer; }
+        .aluno-trancado { background: #eee; color: #777; font-weight: bold; }
+        .aprovado { color: var(--ifal-green); font-weight: bold; }
+        .reprovado { color: #d32f2f; font-weight: bold; }
+        .cursando { color: #004a8d; font-weight: bold; }
+        .topic-card { background: #fff; padding: 12px; border-bottom: 1px solid #ddd; text-align: left; color: #333; font-size: 12px; }
+        .resumo-faltas { background: #f8f9fa; padding: 10px; text-align: right; font-weight: bold; border: 1px solid #ddd; border-top: none; margin-bottom: 20px; font-size: 13px; }
+        .ano-header { background: #004a8d; color: white; padding: 10px; margin-top: 20px; font-size: 14px; border-radius: 4px 4px 0 0; }
+    </style>
+</head>
+<body>
+
+<header id="main-header" class="hidden">
+    <div><strong>SIGAA - IFAL | <span id="role-display"></span></strong></div>
+    <div>
+        <button class="btn-gray" onclick="sys.start()">← Início</button>
+        <span id="display-user" style="margin: 0 15px; font-weight: bold;"></span>
+        <button class="btn-gray" onclick="location.reload()">Sair</button>
+    </div>
+</header>
+
+<div id="screen-auth" class="container">
+    <div style="width:380px; margin: 60px auto; background:#fff; padding:30px; border:1px solid #ccc; text-align:center;">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/IFAL_logo.png/200px-IFAL_logo.png" style="width:80px; margin-bottom:10px">
+        <div id="login-form">
+            <input type="text" id="l-user" placeholder="Matrícula" style="width:90%; margin-bottom:10px"><br>
+            <input type="password" id="l-pass" placeholder="Senha" style="width:90%; margin-bottom:15px"><br>
+            <button class="btn-blue" style="width:95%" onclick="sys.login()">ENTRAR</button>
+            <p><a href="#" onclick="sys.toggleAuth(true)">Novo Usuário</a></p>
+        </div>
+        <div id="reg-form" class="hidden">
+            <input type="text" id="r-name" placeholder="Nome Completo" style="width:90%; margin-bottom:8px">
+            <input type="text" id="r-user" placeholder="Matrícula" style="width:90%; margin-bottom:8px">
+            <input type="password" id="r-pass" placeholder="Senha" style="width:90%; margin-bottom:8px">
+            <select id="r-type" style="width:90%; margin-bottom:15px">
+                <option value="aluno">Aluno</option>
+                <option value="professor">Professor</option>
+                <option value="gestao">Gestão</option>
+            </select>
+            <button class="btn-green" style="width:95%" onclick="sys.register()">CADASTRAR</button>
+            <p><a href="#" onclick="sys.toggleAuth(false)">Voltar</a></p>
+        </div>
+    </div>
+</div>
+
+<div id="screen-gestao" class="container hidden">
+    <div class="tab-bar">
+        <button class="tab-btn active" onclick="sys.switchTab('g-matriz', this)">Matriz Curricular</button>
+        <button class="tab-btn" onclick="sys.switchTab('g-consolidar', this)">Consolidação</button>
+        <button class="tab-btn" onclick="sys.switchTab('g-alunos', this)">Gestão de Alunos</button>
+    </div>
+    <div id="g-matriz" class="tab-content">
+        <div style="background:#fff; padding:20px; border:1px solid #ccc; margin-bottom:20px">
+            <select id="g-course"><option value="AGROPE">AGROPE</option><option value="AGROIND">AGROIND</option><option value="SUPERIOR">SUPERIOR</option></select>
+            <input type="text" id="g-name" placeholder="Nome Disciplina">
+            <input type="text" id="g-code" placeholder="Código">
+            <button class="btn-green" onclick="sys.addDisc()">Adicionar</button>
+        </div>
+        <div id="render-g-matriz"></div>
+    </div>
+    <div id="g-consolidar" class="tab-content hidden">
+        <button class="btn-red" style="margin-bottom:15px" onclick="sys.deleteAllClasses()">EXCLUIR TODAS AS TURMAS</button>
+        <div id="render-g-turmas"></div>
+    </div>
+    <div id="g-alunos" class="tab-content hidden">
+        <div style="background:#fff; padding:20px; border:1px solid #ccc; margin-bottom:20px">
+            <h4>Pré-cadastrar Aluno</h4>
+            <input type="text" id="ga-name" placeholder="Nome do Aluno" style="width:30%">
+            <input type="text" id="ga-user" placeholder="Matrícula">
+            <button class="btn-green" onclick="sys.gestaoAddAluno()">Cadastrar Aluno</button>
+        </div>
+        <div id="render-g-alunos"></div>
+    </div>
+</div>
+
+<div id="screen-prof" class="container hidden">
+    <div class="tab-bar">
+        <button class="tab-btn active" onclick="sys.switchTab('p-criar', this)">Configurar</button>
+        <button class="tab-btn" onclick="sys.switchTab('p-notas', this)">Lançar Notas</button>
+        <button class="tab-btn" onclick="sys.switchTab('p-freq', this)">Frequência</button>
+        <button class="tab-btn" onclick="sys.switchTab('p-top-add', this)">Lançar Tópicos</button>
+        <button class="tab-btn" onclick="sys.switchTab('p-top-view', this)">Ver Tópicos</button>
+    </div>
+    <div id="p-criar" class="tab-content">
+        <div style="background:#fff; padding:20px; border:1px solid #ccc">
+            <select id="p-sel-course" onchange="sys.updDisc()"></select>
+            <select id="p-sel-disc"></select>
+            <select id="p-ano">
+                <option value="2026.1">2026.1</option>
+                <option value="2026.2">2026.2</option>
+            </select>
+            <input type="text" id="p-horario" placeholder="Horário (ex: 2M123)" style="width:120px">
+            <button class="btn-blue" onclick="sys.createClass()">Criar Turma</button>
+            <hr>
+            <select id="p-mat-turma"></select>
+            <select id="p-mat-aluno"></select>
+            <button class="btn-blue" onclick="sys.enroll()">Matricular</button>
+        </div>
+    </div>
+    <div id="p-notas" class="tab-content hidden"><div id="r-p-notas"></div><button class="btn-blue" onclick="sys.renderProf(); alert('Alterações processadas!')">SALVAR E ATUALIZAR</button></div>
+    <div id="p-freq" class="tab-content hidden">
+        <div style="background:#fff; padding:15px; border:1px solid #ccc; margin-bottom:15px">Mês: <input type="month" id="p-freq-mes" onchange="sys.renderProf()"></div>
+        <div id="r-p-freq"></div>
+    </div>
+    <div id="p-top-add" class="tab-content hidden">
+        <div style="background:#fff; padding:20px; border:1px solid #ccc">
+            <select id="p-top-turma"></select><input type="date" id="p-top-data"><input type="text" id="p-top-txt" placeholder="Conteúdo..." style="width:40%"><button class="btn-blue" onclick="sys.addTopico()">Lançar</button>
+        </div>
+    </div>
+    <div id="p-top-view" class="tab-content hidden"><div id="r-p-topicos-full"></div></div>
+</div>
+
+<div id="screen-aluno" class="container hidden">
+    <div class="tab-bar">
+        <button class="tab-btn active" onclick="sys.switchTab('a-boletim', this)">Meu Boletim</button>
+        <button class="tab-btn" onclick="sys.switchTab('a-freq-list', this)">Minha Frequência</button>
+        <button class="tab-btn" onclick="sys.switchTab('a-topicos', this)">Tópicos de Aula</button>
+    </div>
+    <div id="a-boletim" class="tab-content"></div>
+    <div id="a-freq-list" class="tab-content hidden"></div>
+    <div id="a-topicos" class="tab-content hidden"></div>
+</div>
+
+<script>
+const sys = {
+    db: JSON.parse(localStorage.getItem('ifal_v30')) || { users: [], classes: [], library: { AGROPE: [], AGROIND: [], SUPERIOR: [] } },
+    session: null,
+    save() { localStorage.setItem('ifal_v30', JSON.stringify(this.db)); },
+    toggleAuth(r) { document.getElementById('login-form').classList.toggle('hidden', r); document.getElementById('reg-form').classList.toggle('hidden', !r); },
+    fmt(v, isRec) { 
+        if(v === undefined || v === "" || v === null) return isRec ? "--" : "S/N";
+        return parseFloat(v).toFixed(2).replace('.', ',');
+    },
+    fmtD(d) { if(!d) return ""; const p = d.split('-'); return `${p[2]}/${p[1]}/${p[0]}`; },
+
+    login() {
+        const u = this.db.users.find(x => x.user === document.getElementById('l-user').value && x.pass === document.getElementById('l-pass').value);
+        if(u) { this.session = u; this.start(); } else alert("Matrícula ou senha incorretos!");
+    },
+    register() {
+        const u = { name: document.getElementById('r-name').value, user: document.getElementById('r-user').value, pass: document.getElementById('r-pass').value, type: document.getElementById('r-type').value, status: 'ativo' };
+        if(!u.user || !u.pass) return alert("Preencha os campos!");
+        this.db.users.push(u); this.save(); this.toggleAuth(false);
+    },
+
+    start() {
+        ['screen-auth', 'screen-gestao', 'screen-prof', 'screen-aluno'].forEach(s => document.getElementById(s).classList.add('hidden'));
+        document.getElementById('main-header').classList.remove('hidden');
+        document.getElementById('display-user').innerText = this.session.name.toUpperCase();
+        document.getElementById('role-display').innerText = this.session.type.toUpperCase();
+        
+        if(this.session.type === 'gestao') { document.getElementById('screen-gestao').classList.remove('hidden'); this.renderGestao(); }
+        else if(this.session.type === 'professor') { 
+            document.getElementById('p-freq-mes').value = new Date().toISOString().slice(0,7);
+            document.getElementById('screen-prof').classList.remove('hidden'); this.initProf(); 
+        }
+        else { document.getElementById('screen-aluno').classList.remove('hidden'); this.renderAluno(); }
+    },
+
+    switchTab(id, btn) {
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(id).classList.remove('hidden'); btn.classList.add('active');
+        if(id === 'p-top-view') this.renderProfTopicos();
+        if(id === 'g-alunos') this.renderGestaoAlunos();
+    },
+
+    // GESTÃO
+    deleteAllClasses() {
+        if(confirm("Deseja realmente excluir TODAS as turmas do sistema?")) {
+            this.db.classes = []; this.save(); this.renderGestao();
+        }
+    },
+    addDisc() {
+        const c = document.getElementById('g-course').value;
+        this.db.library[c].push({ nome: document.getElementById('g-name').value.toUpperCase(), cod: document.getElementById('g-code').value.toUpperCase() });
+        this.save(); this.renderGestao();
+    },
+    deleteDisc(c, cod) { this.db.library[c] = this.db.library[c].filter(x => x.cod !== cod); this.save(); this.renderGestao(); },
+    renderGestao() {
+        let h = ''; for(let c in this.db.library) { h += `<h4>${c}</h4><table>${(this.db.library[c]||[]).map(d => `<tr><td style="text-align:left">${d.nome} (${d.cod})</td><td><button class="btn-red" onclick="sys.deleteDisc('${c}','${d.cod}')">Excluir</button></td></tr>`).join('')}</table>`; }
+        document.getElementById('render-g-matriz').innerHTML = h;
+        document.getElementById('render-g-turmas').innerHTML = this.db.classes.map(c => `<div style="background:#fff; padding:10px; border:1px solid #ccc; margin-bottom:5px; display:flex; justify-content:space-between; align-items:center"><span><strong>${c.ano}</strong> - ${c.nome} (${c.horario || 'S/H'})</span><button class="${c.consolidada?'btn-blue':'btn-green'}" onclick="sys.toggleCons(${c.id})">${c.consolidada?'ABRIR PARA EDIÇÃO':'CONSOLIDAR TURMA'}</button></div>`).join('');
+    },
+    toggleCons(id) { 
+        const c = this.db.classes.find(x => x.id === id); 
+        c.consolidada = !c.consolidada; 
+        this.save(); 
+        this.renderGestao(); 
+        alert(c.consolidada ? "Turma Consolidada! O professor não poderá mais alterar as notas." : "Turma Aberta para edições.");
+    },
+    gestaoAddAluno() {
+        const u = { name: document.getElementById('ga-name').value.toUpperCase(), user: document.getElementById('ga-user').value, pass: "123", type: 'aluno', status: 'ativo' };
+        if(this.db.users.find(x => x.user === u.user)) return alert("Matrícula já existe!");
+        this.db.users.push(u); this.save(); this.renderGestaoAlunos();
+    },
+    updAlunoStatus(uid, status) {
+        const u = this.db.users.find(x => x.user === uid);
+        if(status === 'excluir') {
+            if(confirm("Excluir aluno permanentemente?")) this.db.users = this.db.users.filter(x => x.user !== uid);
+        } else {
+            u.status = status;
+        }
+        this.save(); this.renderGestaoAlunos();
+    },
+    renderGestaoAlunos() {
+        const alunos = this.db.users.filter(u => u.type === 'aluno');
+        document.getElementById('render-g-alunos').innerHTML = `<table><tr><th>Nome</th><th>Matrícula</th><th>Status</th><th>Ações</th></tr>${alunos.map(a => `<tr><td style="text-align:left">${a.name}</td><td>${a.user}</td><td>${a.status.toUpperCase()}</td><td>
+            <button class="btn-orange" onclick="sys.updAlunoStatus('${a.user}','trancado')">Trancar</button>
+            <button class="btn-blue" onclick="sys.updAlunoStatus('${a.user}','ativo')">Ativar/Transferir</button>
+            <button class="btn-red" onclick="sys.updAlunoStatus('${a.user}','excluir')">Excluir</button>
+        </td></tr>`).join('')}</table>`;
+    },
+
+    // LÓGICA DE CÁLCULO
+    calc(n) {
+        const p = (v) => (v !== "" && v !== undefined) ? parseFloat(v) : -1;
+        let b1=p(n.b1), b2=p(n.b2), rs1=p(n.rs1), b3=p(n.b3), b4=p(n.b4), rs2=p(n.rs2), rf=p(n.rf);
+        let m1 = (b1>=0 && b2>=0) ? (b1+b2)/2 : 0; 
+        if(((b1>=0 && b1<7) || (b2>=0 && b2<7)) && rs1 > m1) m1 = rs1;
+        let m2 = (b3>=0 && b4>=0) ? (b3+b4)/2 : 0; 
+        if(((b3>=0 && b3<7) || (b4>=0 && b4<7)) && rs2 > m2) m2 = rs2;
+        let mf = (m1+m2)/2;
+        let sit = "CURSANDO";
+        let cRF = false;
+        if (b1>=0 && b2>=0 && b3>=0 && b4>=0) {
+            if (mf >= 6) sit = "APROVADO";
+            else if (mf >= 4 && mf < 6) {
+                cRF = true;
+                if (rf >= 0) {
+                    if (((mf + rf) / 2) >= 5) { mf = (mf + rf) / 2; sit = "APROVADO"; }
+                    else sit = "REPROVADO";
+                } else sit = "REC. FINAL";
+            } else sit = "REPROVADO";
+        }
+        return { m: mf.toFixed(2).replace('.', ','), sit, cRS1: (b1>=0 && b1<7)||(b2>=0 && b2<7), cRS2: (b3>=0 && b3<7)||(b4>=0 && b4<7), cRF };
+    },
+
+    // PROFESSOR
+    initProf() {
+        document.getElementById('p-sel-course').innerHTML = Object.keys(this.db.library).map(c => `<option value="${c}">${c}</option>`).join('');
+        this.updDisc(); this.renderProf();
+    },
+    updDisc() {
+        const c = document.getElementById('p-sel-course').value;
+        document.getElementById('p-sel-disc').innerHTML = (this.db.library[c]||[]).map(d => `<option value="${d.cod}">${d.nome}</option>`).join('');
+    },
+    createClass() {
+        const c = document.getElementById('p-sel-course').value;
+        const d = (this.db.library[c]||[]).find(x => x.cod === document.getElementById('p-sel-disc').value);
+        const ano = document.getElementById('p-ano').value;
+        const horario = document.getElementById('p-horario').value.toUpperCase();
+        if(!d) return;
+        this.db.classes.push({ ...d, id: Date.now(), ano, horario, profId: this.session.user, students: [], grades: {}, freq: {}, cancelamentos: [], topicos: [], consolidada: false });
+        this.save(); this.renderProf();
+    },
+    enroll() {
+        const t = this.db.classes.find(x => x.id == document.getElementById('p-mat-turma').value);
+        if(!t.students.includes(document.getElementById('p-mat-aluno').value)) t.students.push(document.getElementById('p-mat-aluno').value);
+        this.save(); this.renderProf();
+    },
+
+    renderProf() {
+        const turmas = this.db.classes.filter(c => c.profId === this.session.user);
+        const mes = document.getElementById('p-freq-mes').value;
+        const hoje = new Date();
+        hoje.setHours(23,59,59,999);
+        
+        document.getElementById('p-mat-turma').innerHTML = turmas.map(c => `<option value="${c.id}">${c.nome} (${c.ano})</option>`).join('');
+        document.getElementById('p-top-turma').innerHTML = turmas.map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
+        document.getElementById('p-mat-aluno').innerHTML = this.db.users.filter(u => u.type === 'aluno' && u.status === 'ativo').map(u => `<option value="${u.user}">${u.name}</option>`).join('');
+
+        let htmlNotas = "";
+        turmas.forEach(t => {
+            htmlNotas += `<table><tr class="turma-header"><td colspan="10">${t.nome} [${t.ano}] ${t.consolidada?'<span class="badge-cons">CONSOLIDADA</span>':''}</td></tr>
+            <tr><th>Aluno</th><th>B1</th><th>B2</th><th>RS1</th><th>B3</th><th>B4</th><th>RS2</th><th>RF</th><th>Média</th><th>Sit.</th></tr>
+            ${this.db.users.filter(u => u.type === 'aluno' && t.students.includes(u.user)).map(s => {
+                const n = t.grades[s.user] || {}; const r = this.calc(n);
+                const dis = t.consolidada || s.status === 'trancado';
+                const i = (f, d) => `<td><input type="number" step="0.1" onchange="sys.updGrade(${t.id},'${s.user}','${f}',this.value)" value="${n[f]||''}" ${d || dis?'disabled':''}></td>`;
+                return `<tr class="${s.status==='trancado'?'aluno-trancado':''}"><td>${s.name} ${s.status==='trancado'?'(T)':''}</td>${i('b1',0)}${i('b2',0)}${i('rs1',!r.cRS1)}${i('b3',0)}${i('b4',0)}${i('rs2',!r.cRS2)}${i('rf',!r.cRF)}<td><b>${r.m}</b></td><td>${s.status==='trancado'?'TRANCADO':r.sit}</td></tr>`;
+            }).join('')}</table>`;
+        });
+        document.getElementById('r-p-notas').innerHTML = htmlNotas || "Nenhuma turma criada.";
+
+        const dias = Array.from({length:31}, (_,i)=>i+1);
+        let htmlFreq = "";
+        turmas.forEach(t => {
+            const diaAula = parseInt(t.horario ? t.horario[0] : 0);
+            const numAulas = t.horario ? t.horario.split(/[MTN]/)[1].length : 1;
+            const diasValidos = dias.filter(d => {
+                const k = `${mes}-${d.toString().padStart(2,'0')}`;
+                const dt = new Date(k + "T12:00:00");
+                return (dt.getDay() + 1) === diaAula;
+            });
+
+            htmlFreq += `<div style="overflow-x:auto; margin-bottom:20px"><table><tr class="turma-header"><td colspan="${diasValidos.length + 1}">${t.nome} - Horário: ${t.horario || 'S/H'}</td></tr>
+            <tr><th>Aluno</th>${diasValidos.map(d=> {
+                const k = `${mes}-${d.toString().padStart(2,'0')}`;
+                const cancelada = (t.cancelamentos || []).includes(k);
+                return `<th class="${cancelada?'aula-cancelada':''}" onclick="sys.toggleCancel(${t.id}, '${k}', true)">${d}</th>`;
+            }).join('')}</tr>
+            ${this.db.users.filter(u => u.type === 'aluno' && t.students.includes(u.user)).map(s => `<tr><td style="text-align:left">${s.name}</td>${diasValidos.map(d => {
+                const k = `${mes}-${d.toString().padStart(2,'0')}`;
+                const dataK = new Date(k + "T23:59:59");
+                const cancelada = (t.cancelamentos || []).includes(k);
+                const fv = (t.freq[s.user]||{})[k] || 0;
+                
+                if(s.status === 'trancado') return `<td class="aluno-trancado">T</td>`;
+                if(cancelada) return `<td class="aula-cancelada">-</td>`;
+                
+                const podeLancar = dataK <= hoje;
+                return `<td class="${fv>0?'tem-falta':''}" onclick="${(!podeLancar || t.consolidada)?'':'sys.updFreq('+t.id+',\''+s.user+'\','+d+','+numAulas+')'}">${fv}</td>`;
+            }).join('')}</tr>`).join('')}</table></div>`;
+        });
+        document.getElementById('r-p-freq').innerHTML = htmlFreq || "Nenhuma turma criada.";
+    },
+
+    toggleCancel(tid, k, permit) {
+        if(!permit) return;
+        const t = this.db.classes.find(x => x.id === tid);
+        if(!t.cancelamentos) t.cancelamentos = [];
+        const idx = t.cancelamentos.indexOf(k);
+        if(idx > -1) t.cancelamentos.splice(idx, 1);
+        else t.cancelamentos.push(k);
+        this.save(); this.renderProf();
+    },
+
+    updGrade(tid, sid, f, v) { const t = this.db.classes.find(x => x.id === tid); if(!t.grades[sid]) t.grades[sid] = {}; t.grades[sid][f] = v; this.save(); },
+    updFreq(tid, sid, d, max) {
+        const m = document.getElementById('p-freq-mes').value; const t = this.db.classes.find(x => x.id === tid);
+        if(!t.freq[sid]) t.freq[sid] = {}; const k = `${m}-${d.toString().padStart(2,'0')}`;
+        let cur = t.freq[sid][k] || 0;
+        t.freq[sid][k] = (cur + 1) > max ? 0 : cur + 1;
+        this.save(); this.renderProf();
+    },
+    addTopico() {
+        const t = this.db.classes.find(x => x.id == document.getElementById('p-top-turma').value);
+        if(!t || t.consolidada) return alert("Turma consolidada!");
+        t.topicos.push({ data: document.getElementById('p-top-data').value, txt: document.getElementById('p-top-txt').value });
+        this.save(); alert("Lançado!");
+    },
+    renderProfTopicos() {
+        const turmas = this.db.classes.filter(c => c.profId === this.session.user);
+        document.getElementById('r-p-topicos-full').innerHTML = turmas.map(t => `<div class="turma-header">${t.nome}</div>${t.topicos.map(tp => `<div class="topic-card">${tp.txt} (${this.fmtD(tp.data)} - ${this.fmtD(tp.data)})</div>`).join('')}`).join('');
+    },
+
+    // ALUNO
+    renderAluno() {
+        const my = this.db.classes.filter(c => c.students.includes(this.session.user));
+        const anos = [...new Set(my.map(c => c.ano))].sort();
+        let htmlBoletim = "";
+        anos.forEach(ano => {
+            htmlBoletim += `<div class="ano-header">PERÍODO LETIVO: ${ano}</div>`;
+            htmlBoletim += `<table><thead><tr><th style="text-align:left">Disciplina</th><th>B1</th><th>B2</th><th>RS1</th><th>B3</th><th>B4</th><th>RS2</th><th>RF</th><th>Média</th><th>Faltas</th><th>Situação</th></tr></thead><tbody>`;
+            my.filter(c => c.ano === ano).forEach(c => {
+                const n = c.grades[this.session.user] || {}; const r = this.calc(n);
+                let ft = 0; if(c.freq[this.session.user]) Object.values(c.freq[this.session.user]).forEach(v => ft += v);
+                const isTrancado = this.session.status === 'trancado';
+                const sitFinal = isTrancado ? "TRANCADO" : (c.consolidada ? r.sit : "MATRICULADO");
+                const sitClass = isTrancado ? 'cursando' : (c.consolidada ? (r.sit==='APROVADO'?'aprovado':'reprovado') : 'cursando');
+                htmlBoletim += `<tr class="${isTrancado?'aluno-trancado':''}"><td>${c.nome}</td><td>${this.fmt(n.b1,0)}</td><td>${this.fmt(n.b2,0)}</td><td>${this.fmt(n.rs1,1)}</td><td>${this.fmt(n.b3,0)}</td><td>${this.fmt(n.b4,0)}</td><td>${this.fmt(n.rs2,1)}</td><td>${this.fmt(n.rf,1)}</td><td><b>${r.m}</b></td><td>${ft}</td><td class="${sitClass}">${sitFinal}</td></tr>`;
+            });
+            htmlBoletim += `</tbody></table>`;
+        });
+        document.getElementById('a-boletim').innerHTML = htmlBoletim || "Nenhuma matrícula encontrada.";
+
+        document.getElementById('a-freq-list').innerHTML = my.map(c => {
+            let ft = 0;
+            const lista = Object.keys(c.freq[this.session.user]||{}).sort().map(k => {
+                const [a, m, d] = k.split('-'); const val = c.freq[this.session.user][k]; ft += val;
+                const statusStr = this.session.status === 'trancado' ? 'T' : (val > 0 ? val + ' Faltas' : 'Presença');
+                return `<div style="padding:10px; border-bottom:1px solid #ddd; text-align:left; background:#fff">${d}/${m}/${a} - <strong>${statusStr}</strong></div>`;
+            }).join('');
+            return `<div class="turma-header">${c.nome} (${c.ano})</div>${lista}<div class="resumo-faltas">TOTAL DE FALTAS: ${ft}</div>`;
+        }).join('');
+
+        document.getElementById('a-topicos').innerHTML = my.map(c => `<div class="turma-header">${c.nome}</div>${c.topicos.map(tp => `<div class="topic-card">${tp.txt} (${this.fmtD(tp.data)} - ${this.fmtD(tp.data)})</div>`).join('')}`).join('');
+    }
+};
+</script>
+</body>
+</html>
